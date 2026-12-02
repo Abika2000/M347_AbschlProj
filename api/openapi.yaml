@@ -1,0 +1,37 @@
+openapi: 3.0.3
+info:
+  title: Mini-Shop API
+  version: 1.0.0
+servers:
+  - url: /api
+paths:
+  /products:
+    get:
+      summary: Get all products
+      responses:
+        "200":
+          description: List of products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+  /health:
+    get:
+      summary: Health Check
+      responses:
+        "200":
+          description: Service läuft
+    servers:
+      - url: /
+
+components:
+  schemas:
+    Product:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
