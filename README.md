@@ -1,3 +1,5 @@
+docker compose up --build --no-deps proxy
+
 # Mini-Shop Infrastruktur
 
 Diese Compose-Konfiguration ist das Grundgeruest fuer einen Mini-Shop:
