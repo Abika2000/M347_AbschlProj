@@ -26,14 +26,16 @@ proxy port defaults to `8081`; set `PORT=8083` to use port `8083` instead.
 
 ## Start
 
-**The full stack cannot currently be built:** `web/Dockerfile` is missing.
-Once the web app and its Dockerfile are added, start all services with:
+There is no separate web frontend; the Swagger UI under `/api/docs` is the user
+interface. Start all services with:
 
 ```powershell
 docker compose up --build
 ```
 
-Until then, you can start and test the database and API directly:
+To run several API instances behind the proxy, add `--scale api=2`.
+
+To start and test only the database and API directly:
 
 ```powershell
 docker compose -f compose.yaml -f compose.dev.yaml up --build db api
@@ -43,7 +45,7 @@ This exposes the API at `http://localhost:3000`. Grafana also uses port `3000`,
 so stop the direct API setup before starting Grafana. The direct API port also
 prevents scaling the API. Press `Ctrl+C` to stop the foreground services.
 
-To start monitoring without the website, after stopping the direct API:
+To start only monitoring, after stopping the direct API:
 
 ```powershell
 docker compose up -d prometheus grafana cadvisor
@@ -65,7 +67,7 @@ default; `8083` if configured). These addresses are only accessible locally.
 
 | Service           | URL                                         | Use                                                           |
 | ----------------- | ------------------------------------------- | ------------------------------------------------------------- |
-| Website           | `http://localhost:<port>/`                  | Requires the missing web app.                                 |
+| Start page        | `http://localhost:<port>/`                  | Redirects to the API documentation.                           |
 | API documentation | `http://localhost:<port>/api/docs`          | Swagger UI for API requests.                                  |
 | Products          | `http://localhost:<port>/api/products`      | GET list; POST creates a product.                             |
 | Product           | `http://localhost:<port>/api/products/<id>` | GET one product.                                              |
@@ -78,8 +80,8 @@ default; `8083` if configured). These addresses are only accessible locally.
 
 With the direct API setup above, use `http://localhost:3000` instead of
 `http://localhost:<port>` for API paths, for example
-`http://localhost:3000/api/docs`. There is no website or proxy health check on
-the direct API port.
+`http://localhost:3000/api/docs`. There is no start page redirect or proxy
+health check on the direct API port.
 
 ## Database
 
