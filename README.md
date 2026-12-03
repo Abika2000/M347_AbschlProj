@@ -36,6 +36,20 @@ Der Browser greift auf `http://localhost:8081` zu. Die Datenbank ist nicht
 direkt vom Host erreichbar. PostgreSQL-Daten bleiben im Volume
 `postgres_data` erhalten.
 
+## Lokal testen
+
+Die API hat in `compose.yaml` keinen Port, damit sie skalierbar bleibt. Zum
+lokalen Testen gibt `compose.dev.yaml` der API zusaetzlich den Port 3000:
+
+```powershell
+docker compose -f compose.yaml -f compose.dev.yaml up --build db api
+```
+
+Danach ist die API unter `http://localhost:3000/health` und die Swagger-Doku
+unter `http://localhost:3000/api/docs` erreichbar. Mit dieser Datei kann man
+`--scale` nicht verwenden, weil der Port nur einmal vergeben werden kann. Da
+Grafana ebenfalls Port 3000 nutzt, duerfen beide nicht gleichzeitig laufen.
+
 ## Ressourcen und Betrieb
 
 Die Limits sind Startwerte fuer einen kleinen lokalen Shop: Nginx und Webseite
