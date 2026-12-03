@@ -22,7 +22,8 @@ excluded from Git. Changing the database password file later does not change
 the password in an already initialized PostgreSQL volume.
 
 The optional `.env` file sets `PORT`, `POSTGRES_DB`, and `POSTGRES_USER`. The
-proxy port defaults to `8081`; set `PORT=8083` to use port `8083` instead.
+proxy port defaults to `8080` when `PORT` is not set. The current `.env` sets
+it to `8081`.
 
 ## Start
 
@@ -39,17 +40,19 @@ Until then, you can start and test the database and API directly:
 docker compose -f compose.yaml -f compose.dev.yaml up --build db api
 ```
 
-This exposes the API at `http://localhost:3000`. Grafana also uses port `3000`,
-so stop the direct API setup before starting Grafana. The direct API port also
-prevents scaling the API. Press `Ctrl+C` to stop the foreground services.
+This exposes the API at `http://localhost:3000`. The direct API port prevents
+scaling the API. It does not start the proxy, so the proxy URLs below require
+the proxy to be running separately. Press `Ctrl+C` to stop the foreground
+services.
 
-To start monitoring without the website, after stopping the direct API:
+To start the monitoring services without the website:
 
 ```powershell
 docker compose up -d prometheus grafana cadvisor
 ```
 
 Stop background services with `docker compose down`.
+The monitoring services are internal to Docker unless the proxy is running.
 
 For status and logs:
 
@@ -60,24 +63,27 @@ docker compose logs --tail=100
 
 ## URLs
 
-For the full stack, replace `<port>` with `PORT` from `.env` (`8081` by
-default; `8083` if configured). These addresses are only accessible locally.
+The currently running proxy uses port `8081`. The addresses below work only
+when the proxy and the relevant service are running. Change `8081` if you
+change `PORT` in `.env`.
 
 | Service           | URL                                         | Use                                                           |
 | ----------------- | ------------------------------------------- | ------------------------------------------------------------- |
-| Website           | `http://localhost:<port>/`                  | Requires the missing web app.                                 |
-| API documentation | `http://localhost:<port>/api/docs`          | Swagger UI for API requests.                                  |
-| Products          | `http://localhost:<port>/api/products`      | GET list; POST creates a product.                             |
-| Product           | `http://localhost:<port>/api/products/<id>` | GET one product.                                              |
-| Orders            | `http://localhost:<port>/api/orders`        | GET list; POST creates an order.                              |
-| API health        | `http://localhost:<port>/health`            | API health check.                                             |
-| Proxy health      | `http://localhost:<port>/nginx-health`      | Proxy health check only.                                      |
-| Prometheus        | `http://localhost:9090`                     | Monitoring.                                                   |
-| Grafana           | `http://localhost:3000`                     | Sign in as `admin` with the Grafana password file's contents. |
-| cAdvisor          | `http://localhost:8082`                     | Container monitoring.                                         |
+| Website           | `http://localhost:8081/`                    | Currently returns 502 because the web service is missing.     |
+| API documentation | `http://localhost:8081/api/docs/`           | Swagger UI for API requests.                                  |
+| Products          | `http://localhost:8081/api/products`        | GET list; POST creates a product.                             |
+| Product           | `http://localhost:8081/api/products/1`      | GET one product; replace `1` with the product ID.            |
+| Orders            | `http://localhost:8081/api/orders`          | GET list; POST creates an order.                              |
+| API health        | `http://localhost:8081/health`              | API health check.                                             |
+| Proxy health      | `http://localhost:8081/nginx-health`        | Proxy health check only.                                      |
+| Prometheus        | `http://localhost:8081/prometheus/`         | Monitoring.                                                   |
+| Grafana           | `http://localhost:8081/grafana/`            | Sign in as `admin` with the Grafana password file's contents. |
+
+cAdvisor, Loki, and Alloy are not published directly to the host. For all
+internal ports and URLs, see [url.md](url.md).
 
 With the direct API setup above, use `http://localhost:3000` instead of
-`http://localhost:<port>` for API paths, for example
+`http://localhost:8081` for API paths, for example
 `http://localhost:3000/api/docs`. There is no website or proxy health check on
 the direct API port.
 
