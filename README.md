@@ -29,6 +29,22 @@ The optional `.env` file sets `PORT`, `POSTGRES_DB`, and `POSTGRES_USER`.
 Without a custom `PORT`, the shop proxy uses port `8081`. For example, if
 `.env` contains `PORT=8083`, use port `8083` in the URLs below.
 
+## Lokal testen
+
+Die API hat in `compose.yaml` keinen Port, damit sie skalierbar bleibt. Zum
+lokalen Testen gibt `compose.dev.yaml` der API zusaetzlich den Port 3000:
+
+```powershell
+docker compose -f compose.yaml -f compose.dev.yaml up --build db api
+```
+
+Danach ist die API unter `http://localhost:3000/health` und die Swagger-Doku
+unter `http://localhost:3000/api/docs` erreichbar. Mit dieser Datei kann man
+`--scale` nicht verwenden, weil der Port nur einmal vergeben werden kann. Da
+Grafana ebenfalls Port 3000 nutzt, duerfen beide nicht gleichzeitig laufen.
+
+## Ressourcen und Betrieb
+
 **The complete stack cannot be built yet:** the `web/` directory and both
 `web/Dockerfile` and `api/Dockerfile` are required by Compose but are not
 currently present. The API source is present, but it currently returns sample
@@ -67,14 +83,14 @@ you intend to delete those volumes and their data.
 Replace `<port>` with the value of `PORT` in `.env` (for example, `8083`), or
 use `8081` if `PORT` is not set.
 
-| Service | Address | Notes |
-| --- | --- | --- |
-| Shop website | `http://localhost:<port>/` | Available after the web app is added. |
-| API health check | `http://localhost:<port>/health` | Proxied to the API. |
-| API documentation | `http://localhost:<port>/api/docs` | Swagger UI. |
-| Products API | `http://localhost:<port>/api/products` | Currently returns sample data. |
-| Prometheus | `http://localhost:9090` | Metrics interface. |
-| Grafana | `http://localhost:3000` | Sign in as `admin`; the password is the contents of `secrets/grafana_passwort.txt`. |
+| Service           | Address                                | Notes                                                                               |
+| ----------------- | -------------------------------------- | ----------------------------------------------------------------------------------- |
+| Shop website      | `http://localhost:<port>/`             | Available after the web app is added.                                               |
+| API health check  | `http://localhost:<port>/health`       | Proxied to the API.                                                                 |
+| API documentation | `http://localhost:<port>/api/docs`     | Swagger UI.                                                                         |
+| Products API      | `http://localhost:<port>/api/products` | Currently returns sample data.                                                      |
+| Prometheus        | `http://localhost:9090`                | Metrics interface.                                                                  |
+| Grafana           | `http://localhost:3000`                | Sign in as `admin`; the password is the contents of `secrets/grafana_passwort.txt`. |
 
 The API does not publish its own host port; access its HTTP endpoints through
 the proxy. The database does not publish a host port and is only reachable by
@@ -84,13 +100,13 @@ services on the private `backend` network or through `docker compose exec`.
 
 Compose gives the API these database settings:
 
-| Setting | Value |
-| --- | --- |
-| Host (`DB_HOST`) | `db` |
-| Port (`DB_PORT`) | `5432` |
-| Database (`DB_NAME`) | `POSTGRES_DB` from `.env`, or `minishop` by default |
-| User (`DB_USER`) | `POSTGRES_USER` from `.env`, or `minishop` by default |
-| Password file (`DB_PASSWORD_FILE`) | `/run/secrets/db_password` |
+| Setting                            | Value                                                 |
+| ---------------------------------- | ----------------------------------------------------- |
+| Host (`DB_HOST`)                   | `db`                                                  |
+| Port (`DB_PORT`)                   | `5432`                                                |
+| Database (`DB_NAME`)               | `POSTGRES_DB` from `.env`, or `minishop` by default   |
+| User (`DB_USER`)                   | `POSTGRES_USER` from `.env`, or `minishop` by default |
+| Password file (`DB_PASSWORD_FILE`) | `/run/secrets/db_password`                            |
 
 The API must connect to host `db` on port `5432` from inside its container.
 It must read the password from the file named by `DB_PASSWORD_FILE`; the

@@ -73,6 +73,19 @@ services:
       - frontend
     cpus: 0.5
     mem_limit: 256m
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test:
+        ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:3000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
     logging:
       driver: local
       options:
@@ -90,6 +103,7 @@ services:
       - db_password
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     healthcheck:
       test:
         ["CMD-SHELL", 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
@@ -119,6 +133,11 @@ services:
       - monitoring
     cpus: 0.5
     mem_limit: 256m
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
 
   grafana:
     image: grafana/grafana
@@ -140,6 +159,11 @@ services:
       - monitoring
     cpus: 0.5
     mem_limit: 256m
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
 
   cadvisor:
     image: gcr.io/cadvisor/cadvisor:v0.49.1
