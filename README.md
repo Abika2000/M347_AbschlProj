@@ -26,7 +26,7 @@ These are example values only. Replace them with your own different passwords
 before starting the services. Keep the secret files private; the `secrets/`
 directory is excluded from Git.
 The optional `.env` file sets `PORT`, `POSTGRES_DB`, and `POSTGRES_USER`.
-Without a custom `PORT`, the shop proxy uses port `8081`. For example, if
+Without a custom `PORT`, the shop proxy uses port `8080`. For example, if
 `.env` contains `PORT=8083`, use port `8083` in the URLs below.
 
 ## Lokal testen
@@ -81,16 +81,16 @@ you intend to delete those volumes and their data.
 ## Open the services
 
 Replace `<port>` with the value of `PORT` in `.env` (for example, `8083`), or
-use `8081` if `PORT` is not set.
+use `8080` if `PORT` is not set.
 
-| Service           | Address                                | Notes                                                                               |
-| ----------------- | -------------------------------------- | ----------------------------------------------------------------------------------- |
-| Shop website      | `http://localhost:<port>/`             | Available after the web app is added.                                               |
-| API health check  | `http://localhost:<port>/health`       | Proxied to the API.                                                                 |
-| API documentation | `http://localhost:<port>/api/docs`     | Swagger UI.                                                                         |
-| Products API      | `http://localhost:<port>/api/products` | Currently returns sample data.                                                      |
-| Prometheus        | `http://localhost:9090`                | Metrics interface.                                                                  |
-| Grafana           | `http://localhost:3000`                | Sign in as `admin`; the password is the contents of `secrets/grafana_passwort.txt`. |
+| Service           | Address                                        | Notes                                                                               |
+| ----------------- | ---------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Shop website      | `http://localhost:<port>/`                     | Available after the web app is added.                                               |
+| API health check  | `http://localhost:<port>/health`               | Proxied to the API.                                                                 |
+| API documentation | `http://localhost:<port>/api/docs`             | Swagger UI.                                                                         |
+| Products API      | `http://localhost:<port>/api/products`         | Currently returns sample data.                                                      |
+| Prometheus        | `http://localhost:<port>/prometheus/`          | Metrics interface.                                                                  |
+| Grafana           | `http://localhost:<port>/grafana/`             | Sign in as `admin`; the password is the contents of `secrets/grafana_passwort.txt`. |
 
 The API does not publish its own host port; access its HTTP endpoints through
 the proxy. The database does not publish a host port and is only reachable by
