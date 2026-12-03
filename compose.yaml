@@ -8,8 +8,6 @@ services:
     ports:
       - "127.0.0.1:${PORT:-8080}:8080"
     depends_on:
-      web:
-        condition: service_started
       api:
         condition: service_started
     networks:
@@ -30,22 +28,6 @@ services:
       interval: 30s
       timeout: 5s
       retries: 3
-    logging:
-      driver: local
-      options:
-        max-size: "10m"
-        max-file: "3"
-
-  web:
-    build:
-      context: ./web
-      dockerfile: Dockerfile
-    image: mini-shop-web:local
-    restart: unless-stopped
-    networks:
-      - frontend
-    cpus: 0.25
-    mem_limit: 128m
     logging:
       driver: local
       options:

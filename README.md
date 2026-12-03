@@ -27,14 +27,16 @@ it to `8081`.
 
 ## Start
 
-**The full stack cannot currently be built:** `web/Dockerfile` is missing.
-Once the web app and its Dockerfile are added, start all services with:
+There is no separate web frontend; the Swagger UI under `/api/docs` is the user
+interface. Start all services with:
 
 ```powershell
 docker compose up --build
 ```
 
-Until then, you can start and test the database and API directly:
+To run several API instances behind the proxy, add `--scale api=2`.
+
+To start and test only the database and API directly:
 
 ```powershell
 docker compose -f compose.yaml -f compose.dev.yaml up --build db api
@@ -67,17 +69,17 @@ The currently running proxy uses port `8081`. The addresses below work only
 when the proxy and the relevant service are running. Change `8081` if you
 change `PORT` in `.env`.
 
-| Service           | URL                                         | Use                                                           |
-| ----------------- | ------------------------------------------- | ------------------------------------------------------------- |
-| Website           | `http://localhost:8081/`                    | Currently returns 502 because the web service is missing.     |
-| API documentation | `http://localhost:8081/api/docs/`           | Swagger UI for API requests.                                  |
-| Products          | `http://localhost:8081/api/products`        | GET list; POST creates a product.                             |
-| Product           | `http://localhost:8081/api/products/1`      | GET one product; replace `1` with the product ID.            |
-| Orders            | `http://localhost:8081/api/orders`          | GET list; POST creates an order.                              |
-| API health        | `http://localhost:8081/health`              | API health check.                                             |
-| Proxy health      | `http://localhost:8081/nginx-health`        | Proxy health check only.                                      |
-| Prometheus        | `http://localhost:8081/prometheus/`         | Monitoring.                                                   |
-| Grafana           | `http://localhost:8081/grafana/`            | Sign in as `admin` with the Grafana password file's contents. |
+| Service           | URL                                    | Use                                                           |
+| ----------------- | -------------------------------------- | ------------------------------------------------------------- |
+| Website           | `http://localhost:8081/`               | Currently returns 502 because the web service is missing.     |
+| API documentation | `http://localhost:8081/api/docs/`      | Swagger UI for API requests.                                  |
+| Products          | `http://localhost:8081/api/products`   | GET list; POST creates a product.                             |
+| Product           | `http://localhost:8081/api/products/1` | GET one product; replace `1` with the product ID.             |
+| Orders            | `http://localhost:8081/api/orders`     | GET list; POST creates an order.                              |
+| API health        | `http://localhost:8081/health`         | API health check.                                             |
+| Proxy health      | `http://localhost:8081/nginx-health`   | Proxy health check only.                                      |
+| Prometheus        | `http://localhost:8081/prometheus/`    | Monitoring.                                                   |
+| Grafana           | `http://localhost:8081/grafana/`       | Sign in as `admin` with the Grafana password file's contents. |
 
 cAdvisor, Loki, and Alloy are not published directly to the host. For all
 internal ports and URLs, see [url.md](url.md).
