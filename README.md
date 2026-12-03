@@ -45,14 +45,13 @@ Grafana ebenfalls Port 3000 nutzt, duerfen beide nicht gleichzeitig laufen.
 
 ## Ressourcen und Betrieb
 
-**The complete stack cannot be built yet:** the `web/` directory and both
-`web/Dockerfile` and `api/Dockerfile` are required by Compose but are not
-currently present. The API source is present, but it currently returns sample
-products and does not connect to PostgreSQL.
+**The complete stack cannot be built yet:** the `web/` directory and
+`web/Dockerfile` are required by Compose but are not currently present. The API
+(`api/Dockerfile`) is complete and stores products and orders in PostgreSQL.
 
 ## Start and stop the services
 
-Once the missing app directories and Dockerfiles are added, start the services
+Once the missing `web/` directory and its Dockerfile are added, start the services
 from the project folder:
 
 ```powershell
@@ -83,14 +82,14 @@ you intend to delete those volumes and their data.
 Replace `<port>` with the value of `PORT` in `.env` (for example, `8083`), or
 use `8080` if `PORT` is not set.
 
-| Service           | Address                                        | Notes                                                                               |
-| ----------------- | ---------------------------------------------- | ----------------------------------------------------------------------------------- |
-| Shop website      | `http://localhost:<port>/`                     | Available after the web app is added.                                               |
-| API health check  | `http://localhost:<port>/health`               | Proxied to the API.                                                                 |
-| API documentation | `http://localhost:<port>/api/docs`             | Swagger UI.                                                                         |
-| Products API      | `http://localhost:<port>/api/products`         | Currently returns sample data.                                                      |
-| Prometheus        | `http://localhost:<port>/prometheus/`          | Metrics interface.                                                                  |
-| Grafana           | `http://localhost:<port>/grafana/`             | Sign in as `admin`; the password is the contents of `secrets/grafana_passwort.txt`. |
+| Service           | Address                                | Notes                                                                               |
+| ----------------- | -------------------------------------- | ----------------------------------------------------------------------------------- |
+| Shop website      | `http://localhost:<port>/`             | Available after the web app is added.                                               |
+| API health check  | `http://localhost:<port>/health`       | Proxied to the API.                                                                 |
+| API documentation | `http://localhost:<port>/api/docs`     | Swagger UI.                                                                         |
+| Products API      | `http://localhost:<port>/api/products` | Products from PostgreSQL; orders under `/api/orders`.                               |
+| Prometheus        | `http://localhost:9090`                | Metrics interface.                                                                  |
+| Grafana           | `http://localhost:3000`                | Sign in as `admin`; the password is the contents of `secrets/grafana_passwort.txt`. |
 
 The API does not publish its own host port; access its HTTP endpoints through
 the proxy. The database does not publish a host port and is only reachable by
@@ -115,9 +114,9 @@ share the private `backend` network. The database is intentionally not
 reachable directly from the host, and no database port needs to be opened in a
 browser.
 
-The current API does not yet have a PostgreSQL client or database queries, so
-these settings are ready for the API implementation but are not being used
-yet.
+The API uses these settings with the `pg` PostgreSQL client. The tables
+`products` and `orders` and three sample products are created by
+`db/init.sql` when the `postgres_data` volume is empty.
 
 To open a PostgreSQL shell inside the database container after it is running:
 
