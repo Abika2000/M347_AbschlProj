@@ -130,6 +130,7 @@ services:
       GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/grafana_passwort
       GF_SERVER_ROOT_URL: "http://localhost:${PORT:-8080}/grafana/"
       GF_SERVER_SERVE_FROM_SUB_PATH: "true"
+      GF_SECURITY_CSRF_TRUSTED_ORIGINS: "localhost:${PORT:-8080},127.0.0.1:${PORT:-8080}"
     secrets:
       - grafana_passwort
     volumes:

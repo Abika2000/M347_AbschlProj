@@ -105,3 +105,21 @@ If `.env` changes the database user or name, use those values instead. Enter
 `\dt` to list tables and `\q` to exit. Database data is stored in the
 `postgres_data` volume; do not use `docker compose down -v` unless you intend
 to delete the data.
+
+## Troubleshooting
+
+### Grafana zeigt "failed to load its application files" (403 für JS/CSS)
+
+**Problem:** Der Browser erhält 403-Fehler für Grafana-Ressourcen, `curl` funktioniert aber normal.
+
+**Ursache:** Ein Service Worker einer früheren Anwendung (z. B. Nextcloud) ist im Browser für `http://127.0.0.1:8080` registriert. Er fängt Requests ab und gibt gecachte CSRF-Fehlermeldungen zurück, ohne den Server zu erreichen.
+
+**Lösung:** Service Worker im Browser entfernen und den lokalen Speicher löschen:
+
+1. Chrome öffnen und `http://127.0.0.1:8080/grafana/` aufrufen
+2. DevTools öffnen (F12) → **Application** → **Service Workers**
+3. Alle Service Workers für `127.0.0.1:8080` deregistrieren (**Unregister**)
+4. **Application** → **Storage** → **Clear site data** klicken
+5. Seite neu laden
+
+Alternativ im Inkognito-Fenster öffnen, das keine gespeicherten Service Workers verwendet.
