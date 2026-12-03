@@ -141,6 +141,22 @@ services:
     cpus: 0.5
     mem_limit: 256m
 
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:v0.49.1
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8082:8080"
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+    privileged: true
+    networks:
+      - monitoring
+    cpus: 0.3
+    mem_limit: 256m
+    
 networks:
   frontend:
   backend:
