@@ -1,146 +1,99 @@
 # Mini-Shop
 
-This repository contains the Docker Compose setup for a small shop, its API,
-PostgreSQL database, and monitoring services.
+## Requirements
 
-## Before starting
+- Docker Desktop running with Docker Compose.
+- A terminal in the project folder (the folder containing `compose.yaml`).
+- Two local password files:
+  - `secrets/db_password` for PostgreSQL and the API.
+  - `secrets/grafana_passwort.txt` for the Grafana admin account.
 
-Docker Desktop must be running. Run the following commands from the project
-folder, where `compose.yaml` is located.
-
-Create these local secret files before starting the services:
-
-- `secrets/db_password` - password for PostgreSQL and the API.
-- `secrets/grafana_passwort.txt` - Grafana admin password.
-
-In PowerShell, from the project folder, you can create the folder and files
-like this:
+If these files do not exist yet, create them in PowerShell. Replace the example
+values with your own different passwords:
 
 ```powershell
 New-Item -ItemType Directory -Force -Path .\secrets | Out-Null
-Set-Content -NoNewline -Path .\secrets\db_password -Value 'ChangeThis-DB-Example-2026!'
-Set-Content -NoNewline -Path .\secrets\grafana_passwort.txt -Value 'ChangeThis-Grafana-Example-2026!'
+Set-Content -NoNewline -Path .\secrets\db_password -Value 'local-test-only'
+Set-Content -NoNewline -Path .\secrets\grafana_passwort.txt -Value 'local-test-only'
 ```
 
-These are example values only. Replace them with your own different passwords
-before starting the services. Keep the secret files private; the `secrets/`
-directory is excluded from Git.
-The optional `.env` file sets `PORT`, `POSTGRES_DB`, and `POSTGRES_USER`.
-Without a custom `PORT`, the shop proxy uses port `8081`. For example, if
-`.env` contains `PORT=8083`, use port `8083` in the URLs below.
+These commands overwrite existing files. Keep passwords private; `secrets/` is
+excluded from Git. Changing the database password file later does not change
+the password in an already initialized PostgreSQL volume.
 
-## Lokal testen
+The optional `.env` file sets `PORT`, `POSTGRES_DB`, and `POSTGRES_USER`. The
+proxy port defaults to `8081`; set `PORT=8083` to use port `8083` instead.
 
-Die API hat in `compose.yaml` keinen Port, damit sie skalierbar bleibt. Zum
-lokalen Testen gibt `compose.dev.yaml` der API zusaetzlich den Port 3000:
+## Start
 
-```powershell
-docker compose -f compose.yaml -f compose.dev.yaml up --build db api
-```
-
-Danach ist die API unter `http://localhost:3000/health` und die Swagger-Doku
-unter `http://localhost:3000/api/docs` erreichbar. Mit dieser Datei kann man
-`--scale` nicht verwenden, weil der Port nur einmal vergeben werden kann. Da
-Grafana ebenfalls Port 3000 nutzt, duerfen beide nicht gleichzeitig laufen.
-
-## Ressourcen und Betrieb
-
-**The complete stack cannot be built yet:** the `web/` directory and
-`web/Dockerfile` are required by Compose but are not currently present. The API
-(`api/Dockerfile`) is complete and stores products and orders in PostgreSQL.
-
-## Start and stop the services
-
-Once the missing `web/` directory and its Dockerfile are added, start the services
-from the project folder:
+**The full stack cannot currently be built:** `web/Dockerfile` is missing.
+Once the web app and its Dockerfile are added, start all services with:
 
 ```powershell
 docker compose up --build
 ```
 
-Leave this terminal open while using the services. To run them in the
-background instead, use `docker compose up --build -d`, then follow their logs
-with `docker compose logs -f`.
-
-To see which containers are running:
+Until then, you can start and test the database and API directly:
 
 ```powershell
-docker compose ps
+docker compose -f compose.yaml -f compose.dev.yaml up --build db api
 ```
 
-Stop foreground services with `Ctrl+C`, or stop background services with:
+This exposes the API at `http://localhost:3000`. Grafana also uses port `3000`,
+so stop the direct API setup before starting Grafana. The direct API port also
+prevents scaling the API. Press `Ctrl+C` to stop the foreground services.
+
+To start monitoring without the website, after stopping the direct API:
 
 ```powershell
-docker compose down
+docker compose up -d prometheus grafana cadvisor
 ```
 
-This keeps the database and monitoring data volumes. Do not add `-v` unless
-you intend to delete those volumes and their data.
+Stop background services with `docker compose down`.
 
-## Open the services
-
-Replace `<port>` with the value of `PORT` in `.env` (for example, `8083`), or
-use `8081` if `PORT` is not set.
-
-| Service           | Address                                | Notes                                                                               |
-| ----------------- | -------------------------------------- | ----------------------------------------------------------------------------------- |
-| Shop website      | `http://localhost:<port>/`             | Available after the web app is added.                                               |
-| API health check  | `http://localhost:<port>/health`       | Proxied to the API.                                                                 |
-| API documentation | `http://localhost:<port>/api/docs`     | Swagger UI.                                                                         |
-| Products API      | `http://localhost:<port>/api/products` | Products from PostgreSQL; orders under `/api/orders`.                               |
-| Prometheus        | `http://localhost:9090`                | Metrics interface.                                                                  |
-| Grafana           | `http://localhost:3000`                | Sign in as `admin`; the password is the contents of `secrets/grafana_passwort.txt`. |
-
-The API does not publish its own host port; access its HTTP endpoints through
-the proxy. The database does not publish a host port and is only reachable by
-services on the private `backend` network or through `docker compose exec`.
-
-## API access to PostgreSQL
-
-Compose gives the API these database settings:
-
-| Setting                            | Value                                                 |
-| ---------------------------------- | ----------------------------------------------------- |
-| Host (`DB_HOST`)                   | `db`                                                  |
-| Port (`DB_PORT`)                   | `5432`                                                |
-| Database (`DB_NAME`)               | `POSTGRES_DB` from `.env`, or `minishop` by default   |
-| User (`DB_USER`)                   | `POSTGRES_USER` from `.env`, or `minishop` by default |
-| Password file (`DB_PASSWORD_FILE`) | `/run/secrets/db_password`                            |
-
-The API must connect to host `db` on port `5432` from inside its container.
-It must read the password from the file named by `DB_PASSWORD_FILE`; the
-variable contains the file path, not the password itself. The API and database
-share the private `backend` network. The database is intentionally not
-reachable directly from the host, and no database port needs to be opened in a
-browser.
-
-The API uses these settings with the `pg` PostgreSQL client. The tables
-`products` and `orders` and three sample products are created by
-`db/init.sql` when the `postgres_data` volume is empty.
-
-To open a PostgreSQL shell inside the database container after it is running:
-
-```powershell
-docker compose exec db psql -U minishop -d minishop
-```
-
-If you changed `POSTGRES_USER` or `POSTGRES_DB` in `.env`, use those values in
-the command instead. In `psql`, use `\dt` to list tables and `\q` to exit.
-
-## Configuration and troubleshooting
-
-Review the resolved Compose settings before starting:
-
-```powershell
-docker compose config
-```
-
-Check service status and recent logs if a page or API endpoint is unavailable:
+For status and logs:
 
 ```powershell
 docker compose ps -a
 docker compose logs --tail=100
 ```
 
-PostgreSQL data is stored in the `postgres_data` volume. Prometheus and Grafana
-data are stored in their own volumes.
+## URLs
+
+For the full stack, replace `<port>` with `PORT` from `.env` (`8081` by
+default; `8083` if configured). These addresses are only accessible locally.
+
+| Service           | URL                                         | Use                                                           |
+| ----------------- | ------------------------------------------- | ------------------------------------------------------------- |
+| Website           | `http://localhost:<port>/`                  | Requires the missing web app.                                 |
+| API documentation | `http://localhost:<port>/api/docs`          | Swagger UI for API requests.                                  |
+| Products          | `http://localhost:<port>/api/products`      | GET list; POST creates a product.                             |
+| Product           | `http://localhost:<port>/api/products/<id>` | GET one product.                                              |
+| Orders            | `http://localhost:<port>/api/orders`        | GET list; POST creates an order.                              |
+| API health        | `http://localhost:<port>/health`            | API health check.                                             |
+| Proxy health      | `http://localhost:<port>/nginx-health`      | Proxy health check only.                                      |
+| Prometheus        | `http://localhost:9090`                     | Monitoring.                                                   |
+| Grafana           | `http://localhost:3000`                     | Sign in as `admin` with the Grafana password file's contents. |
+| cAdvisor          | `http://localhost:8082`                     | Container monitoring.                                         |
+
+With the direct API setup above, use `http://localhost:3000` instead of
+`http://localhost:<port>` for API paths, for example
+`http://localhost:3000/api/docs`. There is no website or proxy health check on
+the direct API port.
+
+## Database
+
+PostgreSQL has no browser URL or published host port. The API connects to `db`
+on port `5432` inside Docker and reads its password from
+`/run/secrets/db_password`. The database name and user default to `minishop`.
+
+To open a database shell while `db` is running:
+
+```powershell
+docker compose exec db psql -U minishop -d minishop
+```
+
+If `.env` changes the database user or name, use those values instead. Enter
+`\dt` to list tables and `\q` to exit. Database data is stored in the
+`postgres_data` volume; do not use `docker compose down -v` unless you intend
+to delete the data.
