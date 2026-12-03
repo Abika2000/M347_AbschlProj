@@ -6,7 +6,7 @@ services:
     image: mini-shop-proxy:local
     restart: unless-stopped
     ports:
-      - "127.0.0.1:${PORT:-8081}:8080"
+      - "127.0.0.1:${PORT:-8080}:8080"
     depends_on:
       web:
         condition: service_started
@@ -14,6 +14,7 @@ services:
         condition: service_started
     networks:
       - frontend
+      - monitoring
     cpus: 0.25
     mem_limit: 128m
     read_only: true
@@ -122,8 +123,10 @@ services:
   prometheus:
     image: prom/prometheus
     restart: unless-stopped
-    ports:
-      - "127.0.0.1:9090:9090"
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --web.external-url=/prometheus/
     volumes:
       - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prometheus_data:/prometheus
@@ -141,10 +144,10 @@ services:
   grafana:
     image: grafana/grafana
     restart: unless-stopped
-    ports:
-      - "127.0.0.1:3000:3000"
     environment:
       GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/grafana_passwort
+      GF_SERVER_ROOT_URL: "http://localhost:${PORT:-8080}/grafana/"
+      GF_SERVER_SERVE_FROM_SUB_PATH: "true"
     secrets:
       - grafana_passwort
     volumes:
@@ -168,8 +171,6 @@ services:
   cadvisor:
     image: gcr.io/cadvisor/cadvisor:v0.49.1
     restart: unless-stopped
-    ports:
-      - "127.0.0.1:8082:8080"
     volumes:
       - /:/rootfs:ro
       - /var/run:/var/run:ro
